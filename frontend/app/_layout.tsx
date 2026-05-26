@@ -3,6 +3,8 @@ import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { colors } from "../lib/colors";
+// Side-effect import: registers the background geofence task at app entry
+import "../lib/backgroundGeofence";
 
 export default function RootLayout() {
   return (

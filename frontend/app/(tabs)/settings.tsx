@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -21,10 +21,16 @@ import {
   Trash2,
   TestTube,
   Shield,
+  Navigation,
 } from "lucide-react-native";
 import { colors, modeColor, modeLabel } from "../../lib/colors";
 import { api } from "../../lib/api";
 import GlassCard from "../../components/GlassCard";
+import {
+  startBackgroundGeofence,
+  stopBackgroundGeofence,
+  isBackgroundGeofenceRunning,
+} from "../../lib/backgroundGeofence";
 
 type Mode = "passive" | "enhanced" | "lockdown";
 
@@ -37,6 +43,29 @@ export default function SettingsTab() {
   const [newContactName, setNewContactName] = useState("");
   const [newContactPhone, setNewContactPhone] = useState("");
   const [testPhone, setTestPhone] = useState("");
+  const [bgGeofenceOn, setBgGeofenceOn] = useState(false);
+
+  useEffect(() => {
+    isBackgroundGeofenceRunning().then(setBgGeofenceOn);
+  }, []);
+
+  const toggleBackgroundGeofence = async (next: boolean) => {
+    if (next) {
+      const res = await startBackgroundGeofence();
+      if (!res.ok) {
+        Alert.alert(
+          "Background tracking unavailable",
+          res.reason || "Permission denied. Grant 'Always allow' location in device settings."
+        );
+        setBgGeofenceOn(false);
+        return;
+      }
+      setBgGeofenceOn(true);
+    } else {
+      await stopBackgroundGeofence();
+      setBgGeofenceOn(false);
+    }
+  };
 
   const load = useCallback(async () => {
     try {
@@ -164,6 +193,28 @@ export default function SettingsTab() {
           </View>
         )}
       </GlassCard>
+
+      {/* Background geofence tracking */}
+      <GlassCard style={{ marginTop: 12 }}>
+        <View style={styles.headerRow}>
+          <View style={styles.row}>
+            <Navigation color={colors.accent} size={18} />
+            <Text style={styles.title}>BACKGROUND TRACKING</Text>
+          </View>
+          <Switch
+            value={bgGeofenceOn}
+            onValueChange={toggleBackgroundGeofence}
+            trackColor={{ false: colors.surfaceHigh, true: colors.accent + "55" }}
+            thumbColor={bgGeofenceOn ? colors.accent : colors.textMuted}
+            testID="bg-geofence-toggle"
+          />
+        </View>
+        <Text style={styles.desc}>
+          Keep monitoring your home zone while the app is closed. Requires &quot;Always allow&quot;
+          location permission. Custom dev client recommended for reliable background behavior.
+        </Text>
+      </GlassCard>
+
 
       {/* Notifications */}
       <GlassCard style={{ marginTop: 12 }}>

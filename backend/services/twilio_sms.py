@@ -13,6 +13,7 @@ logger = logging.getLogger(__name__)
 def _creds():
     return {
         "account_sid": os.environ.get("TWILIO_ACCOUNT_SID", ""),
+        "auth_token": os.environ.get("TWILIO_AUTH_TOKEN", ""),
         "api_key_sid": os.environ.get("TWILIO_API_KEY_SID", ""),
         "api_key_secret": os.environ.get("TWILIO_API_KEY_SECRET", ""),
         "from_number": os.environ.get("TWILIO_FROM_NUMBER", ""),
@@ -21,10 +22,15 @@ def _creds():
 
 def _client() -> Optional[Client]:
     c = _creds()
-    if not (c["account_sid"] and c["api_key_sid"] and c["api_key_secret"]):
+    if not c["account_sid"]:
         return None
-    # API Key auth: Client(api_key_sid, api_key_secret, account_sid)
-    return Client(c["api_key_sid"], c["api_key_secret"], c["account_sid"])
+    # Prefer Auth Token (simpler, standard) if available
+    if c["auth_token"]:
+        return Client(c["account_sid"], c["auth_token"])
+    # Fallback to API Key + Secret authentication
+    if c["api_key_sid"] and c["api_key_secret"]:
+        return Client(c["api_key_sid"], c["api_key_secret"], c["account_sid"])
+    return None
 
 
 def send_sms(to_number: str, body: str) -> dict:

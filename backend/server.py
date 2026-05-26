@@ -14,7 +14,7 @@ from datetime import datetime, timezone, timedelta
 # Project services
 import sys
 sys.path.append(str(Path(__file__).parent))
-from services.gemini_vision import analyze_frame
+from services.vision import analyze_frame
 from services.twilio_sms import send_sms, send_lockdown_alert
 
 ROOT_DIR = Path(__file__).parent

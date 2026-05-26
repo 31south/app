@@ -64,8 +64,16 @@ selectable security posture modes, and geofence-based auto-arming.
 - POST /sms/test — diagnostic SMS
 
 ## Status
-- ✅ Backend fully functional, all endpoints tested
+- ✅ Backend fully functional, all endpoints tested (30/30 pass)
 - ✅ Gemini vision tested with real images (correctly identifies persons/vehicles/empty)
-- ⚠️  Twilio credentials provided return HTTP 401 — user should re-verify Twilio API Key
+- ✅ Twilio SMS — fully functional with Auth Token authentication, live SMS verified
+- ✅ HF Vision adapter wired up (services/hf_vision.py + services/vision.py dispatcher)
+  with graceful fallback to Gemini. Active model is Qwen2.5-VL-7B-Instruct (configurable
+  via HF_VISION_MODEL env var). Requires user to enable an inference provider at
+  https://huggingface.co/settings/inference-providers; until then `VISION_PROVIDER=gemini`
+  is the default.
+- ✅ Background geofence tracking via expo-task-manager (lib/backgroundGeofence.ts) with
+  a toggle in Settings tab. Foreground service notification configured for Android.
+  Custom dev client recommended for reliable iOS background behavior.
 - ✅ Frontend bundles & all 5 tabs visible
 - ✅ Geofence math (haversine), auto-flush policy, mode-history logging all working
