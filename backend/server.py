@@ -512,11 +512,12 @@ async def geofence_check(payload: GeofenceCheck):
         target = settings.get("inside_mode" if inside else "outside_mode")
         if target and settings.get("mode") != target and settings.get("mode") != "lockdown":
             # Don't override lockdown automatically
+            prev_mode = settings.get("mode")
             settings["mode"] = target
             await save_settings_doc(settings)
             await db.mode_history.insert_one({
                 "id": str(uuid.uuid4()),
-                "from_mode": settings.get("mode"),
+                "from_mode": prev_mode,
                 "to_mode": target,
                 "source": "geofence",
                 "timestamp": iso(utc_now()),
@@ -538,12 +539,13 @@ async def geofence_check(payload: GeofenceCheck):
 @api_router.post("/lockdown/trigger")
 async def trigger_lockdown(payload: LockdownTrigger):
     settings = await get_settings_doc()
+    prev_mode = settings.get("mode")
     # Force mode to lockdown
     settings["mode"] = "lockdown"
     await save_settings_doc(settings)
     await db.mode_history.insert_one({
         "id": str(uuid.uuid4()),
-        "from_mode": settings.get("mode"),
+        "from_mode": prev_mode,
         "to_mode": "lockdown",
         "source": "panic",
         "timestamp": iso(utc_now()),
